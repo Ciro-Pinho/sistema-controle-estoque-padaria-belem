@@ -18,6 +18,21 @@ class Produto(db.Model):
     quantidade_minima = db.Column(db.Integer, nullable=False)
     data_validade = db.Column(db.Date, nullable=True)
 
+class MovimentacaoEstoque(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    produto_id = db.Column(
+        db.Integer,
+        db.ForeignKey("produto.id"),
+        nullable=False
+    )
+    tipo = db.Column(db.String(10), nullable=False)
+    quantidade = db.Column(db.Integer, nullable=False)
+    data_movimentacao = db.Column(
+        db.DateTime,
+        default=datetime.utcnow,
+        nullable=False
+    )
+
 
 PAGINA = """
 <!DOCTYPE html>
@@ -99,6 +114,31 @@ PAGINA = """
         <button type="submit">Cadastrar produto</button>
     </form>
 
+<h2>Movimentar estoque</h2>
+
+<form action="/movimentacao" method="POST">
+    <label>Produto</label>
+    <select name="produto_id" required>
+        <option value="">Selecione um produto</option>
+        {% for produto in produtos %}
+        <option value="{{ produto.id }}">
+            {{ produto.nome }} (Saldo: {{ produto.quantidade_atual }})
+        </option>
+        {% endfor %}
+    </select>
+
+    <label>Tipo de movimentação</label>
+    <select name="tipo" required>
+        <option value="entrada">Entrada</option>
+        <option value="saida">Saída</option>
+    </select>
+
+    <label>Quantidade</label>
+    <input type="number" name="quantidade" min="1" required>
+
+    <button type="submit">Registrar movimentação</button>
+</form>
+
     <h2>Produtos cadastrados</h2>
     <table>
         <tr>
@@ -167,6 +207,51 @@ def inicio():
 
     produtos = Produto.query.order_by(Produto.nome).all()
     return render_template_string(PAGINA, produtos=produtos)
+
+@app.route("/movimentacao", methods=["POST"])
+def movimentacao():
+    try:
+        produto_id = int(request.form.get("produto_id", ""))
+        tipo = request.form.get("tipo", "")
+        quantidade = int(request.form.get("quantidade", ""))
+
+        produto = db.session.get(Produto, produto_id)
+
+        if produto is None:
+            raise ValueError("Produto não encontrado.")
+
+        if tipo not in ("entrada", "saida"):
+            raise ValueError("Tipo de movimentação inválido.")
+
+        if quantidade <= 0:
+            raise ValueError("A quantidade deve ser maior que zero.")
+
+        if tipo == "saida" and quantidade > produto.quantidade_atual:
+            raise ValueError("Estoque insuficiente para essa saída.")
+
+        if tipo == "entrada":
+            produto.quantidade_atual += quantidade
+        else:
+            produto.quantidade_atual -= quantidade
+
+        registro = MovimentacaoEstoque(
+            produto_id=produto.id,
+            tipo=tipo,
+            quantidade=quantidade
+        )
+
+        db.session.add(registro)
+        db.session.commit()
+        flash("Movimentação registrada com sucesso!")
+
+    except ValueError as erro:
+        db.session.rollback()
+        flash(str(erro))
+    except Exception:
+        db.session.rollback()
+        flash("Não foi possível registrar a movimentação.")
+
+    return redirect(url_for("inicio"))
 
 
 with app.app_context():
