@@ -79,3 +79,17 @@ Foram realizados testes para verificar o funcionamento das principais operaçõe
 4. Tentativa de saída superior à quantidade disponível, verificando o bloqueio da operação.
 
 Os testes realizados demonstraram o funcionamento das operações verificadas durante o desenvolvimento.
+
+## 11. Revisão técnica do projeto
+
+### Arquitetura e organização
+
+A aplicação utiliza Flask com SQLAlchemy para organizar as rotas, as regras de negócio e a persistência dos dados. A estrutura foi mantida em uma aplicação monolítica, adequada ao escopo do MVP e ao desenvolvimento acadêmico.
+
+### Segurança e validação
+
+Foram incluídas validações para impedir movimentações inválidas, como saídas superiores à quantidade disponível. O sistema também utiliza consultas por meio do SQLAlchemy e tratamento de exceções para evitar inconsistências durante as operações no banco de dados.
+
+### Melhorias futuras
+
+Como evolução, recomenda-se separar as funcionalidades em módulos, aprimorar o controle de acesso dos usuários e ampliar os testes automatizados.
