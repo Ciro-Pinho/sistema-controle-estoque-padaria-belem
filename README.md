@@ -58,3 +58,24 @@ O sistema está em fase de implementação, seguindo as etapas de planejamento, 
 ## 9. Objetivo de desenvolvimento sustentável
 
 O projeto está relacionado ao Objetivo de Desenvolvimento Sustentável 12 (ODS 12) — Consumo e Produção Responsáveis, especialmente à meta 12.3, que busca reduzir perdas e desperdício de alimentos.
+
+## 10. Funcionalidades implementadas e testes realizados
+
+O sistema possui as seguintes funcionalidades implementadas:
+
+- Cadastro de produtos com nome, quantidade inicial, quantidade mínima e data de validade.
+- Registro de entradas de produtos no estoque.
+- Registro de saídas de produtos do estoque.
+- Atualização automática das quantidades após as movimentações.
+- Validação para impedir saídas superiores à quantidade disponível.
+
+### Testes manuais realizados
+
+Foram realizados testes para verificar o funcionamento das principais operações:
+
+1. Cadastro de produtos e exibição na listagem.
+2. Entrada de mercadorias e atualização do saldo.
+3. Saída de mercadorias e atualização do saldo.
+4. Tentativa de saída superior à quantidade disponível, verificando o bloqueio da operação.
+
+Os testes realizados demonstraram o funcionamento das operações verificadas durante o desenvolvimento.
